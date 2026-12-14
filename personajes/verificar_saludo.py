@@ -42,14 +42,14 @@ for f in range(1,301):
    assert abs(margin-.049)<1e-5,(f,margin)
    if f<=78:
     hand=local @ hands[2*i+j].location
-    assert abs(d*(hand.x-bounds[i][j])-.113)<1e-5
-   assert abs(point.z+torso.location.z-1.144)<1e-5
+    assert abs(d*(hand.x-bounds[i][j])-.301)<1e-5
+   assert abs(point.z+torso.location.z-1.217)<1e-5
  gap=(hands[1].location-hands[2].location).length
  if gap<=.168:contacts.append(f)
  for j,o in enumerate(eyes):apertures[j].append(o.scale.z)
  for j,o in enumerate(arms):
-  a,m,b=[q.co.xyz for q in o.data.splines[0].points]
-  assert (a-b).length<1.201,(f,j)
+  a,m,n,b=[q.co.xyz for q in o.data.splines[0].points]
+  assert (a-b).length<1.341,(f,j)
   assert (b-hands[j].location).length<.001
  for j in range(2):
   air=all(o.data.splines[0].points[0].co.z>.053 for o in feet[2*j:2*j+2])

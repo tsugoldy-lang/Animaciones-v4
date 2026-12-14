@@ -170,7 +170,7 @@ def animate(name,side):
  body['ancho']=.9;body['altura']=1.05
  # Usar los costados reales de la prenda, que no son simétricos.
  border=next(o for o in body.children if o.name.startswith(('Chaleco · borde','Borde camisa')))
- height=1.144-body.location.z
+ height=1.217-body.location.z
  points=[border.location+v.co*border.scale for v in border.data.vertices]
  crossing=[]
  for edge in border.data.edges:
@@ -185,7 +185,7 @@ def animate(name,side):
  expression(head,side,delay)
  limbs={}
  for d in [-1,1]:
-  limbs[d]=(wire('Pierna',.038),wire('Zapato',.046,2),ball((0,0,0),(.046,)*3,ink),wire('Brazo',.039),ball((0,0,0),(.084,)*3,ink,'Mano'),ball((0,0,0),(.29,.14,.006),'355EB7','Contacto'))
+  limbs[d]=(wire('Pierna',.038),wire('Zapato',.046,2),ball((0,0,0),(.046,)*3,ink),wire('Brazo',.039,4),ball((0,0,0),(.084,)*3,ink,'Mano'),ball((0,0,0),(.29,.14,.006),'355EB7','Contacto'))
  shoulders={d:ball((0,0,0),(.039,)*3,ink,'Hombro') for d in limbs}
  shadow=ball((0,0,0),(.66,.31,.005),'456BC8','Sombra')
  def center(t):
@@ -206,11 +206,11 @@ def animate(name,side):
   fiesta=ramp(t,40,60)
   bounce=sin((t-46)*.34)*fiesta
   up=ramp(f,65+delay,87)-ramp(f,102,126+delay)
-  pos=center(t);pos.x+=side*(-.05*sin(phase)*walk+.06*bounce+.036*last)
-  pos.z=1.596+.067*sin(phase)**2*walk+.023*bounce+air-.155*dip-.092*land
+  pos=center(t);pos.x+=side*(-.023*sin(phase)*walk+.021*bounce+.018*last)
+  pos.z=1.596+.038*sin(phase)**2*walk+.013*bounce+air-.155*dip-.092*land
   move(root,pos,f);move(shadow,(pos.x,pos.y,.007),f)
-  lean=side*(.036*sin(phase-.22)*walk-.028*up+.048*bounce+.035*cheer)
-  yaw=-side*.053*cos(phase)*walk
+  lean=side*(.012*sin(phase-.22)*walk-.011*up+.016*bounce+.014*cheer)
+  yaw=-side*.021*cos(phase)*walk
   key(body,'rotation_euler',(0,lean,yaw),f)
   key(head,'rotation_euler',(.02*sin(phase*2)*walk+.06*dip-.062*hop+.034*bounce,side*(.067*sin(t*.17)+.11*cheer-.068*last),-side*(.028+.113*pulse(t,15,33,96,124))),f)
   for d,(leg,shoe,toe,arm,hand,contact) in limbs.items():
@@ -232,10 +232,10 @@ def animate(name,side):
    move(contact,(foot.x,foot.y-.04,.015),f)
    rotation=body.rotation_euler.to_matrix()
    origin=pos+body.location
-   shoulder=origin+rotation @ V((lateral[d]-d*.049,-.275,height))
+   shoulder=origin+rotation @ V((lateral[d]-d*.049,-.175,height))
    move(shoulders[d],shoulder,f)
    swing=d*side*cos(phase-.18)*walk
-   wrist=origin+rotation @ V((waist[d]+d*.113,-.30+.36*swing,.004+.075*swing**2))
+   wrist=origin+rotation @ V((waist[d]+d*.301,-.205+.29*swing,.075*swing**2))
    # Manos arriba, con desfase entre ambos lados y recuperación del codo.
    outer=d==side
    cheer_up=pulse(t,40+(4 if outer else 0),54,55,68) if t<70 else 0
@@ -255,18 +255,18 @@ def animate(name,side):
     wrist=wrist.lerp(target,h)+V((d*.10,-.42,0))*sin(pi*h)
    # Resolver la flexión según la distancia hombro-muñeca.
    axis=wrist-shoulder
-   radius=min(1.20,axis.length)
+   radius=min(1.34,axis.length)
    axis.normalize()
    wrist=shoulder+axis*radius
    pole=V((d*(.95 if outer else .19),.46,-.84))
    pole-=axis*pole.dot(axis)
    pole.normalize()
-   flex=sqrt(max(0,1.20**2-radius**2))
-   elbow=shoulder.lerp(wrist,.5)+pole*(.86*flex)
+   flex=sqrt(max(0,1.34**2-radius**2))
+   elbow=shoulder.lerp(wrist,.5)+pole*(.55*flex)
    # En reposo los dos brazos siguen la misma guía lateral.
-   guide=origin+rotation @ V((waist[d]+d*.155,-.36+.17*swing,.56))
+   guide=shoulder.lerp(wrist,.50)+rotation @ V((d*.011,.014,0))
    elbow=guide.lerp(elbow,min(1,1.5*(strength+(0 if outer else h))))
-   bend(arm,[shoulder,elbow,wrist],f);move(hand,wrist,f)
+   bend(arm,[shoulder,shoulder.lerp(elbow,.91),elbow.lerp(wrist,.09),wrist],f);move(hand,wrist,f)
 animate('empleado',-1);animate('mateo',1)
 # Acento dibujado en el instante de contacto.
 for i in (-1,0,1):
