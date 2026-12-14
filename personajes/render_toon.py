@@ -68,7 +68,7 @@ def draw(f):
 args=['ffmpeg','-v','error','-n','-f','rawvideo','-pix_fmt','rgba','-s',f'{w}x{h}','-r',str(s.render.fps),'-i','-']
 vf=['-vf',f'vflip,scale={w//2}:{h//2}:flags=lanczos:out_color_matrix=bt709']
 if '--prueba' in sys.argv:
- for f in (1,72,144,162,185,217,299):
+ for f in (1,70,107,128,156,185,209,237,271,299):
   subprocess.run(args+vf+['-frames:v','1',str(out/f'prueba{f:03}.png')],input=draw(f),check=True)
 else:
  cmd=args+['-i',str(out/'saludo.wav')]+vf+['-c:v','libx264','-threads','3','-preset','veryfast','-crf','14','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(out/'Saludo.mp4')]

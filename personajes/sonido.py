@@ -23,6 +23,12 @@ for f in [92,92.24,92.55]:
  hit(f,510,.016,.43,.93)
 hit(92,202,.055,.23,.36)
 hit(93.8,560,.045,.08,.95)
+# Acentuar cada aterrizaje y el último gesto sin tapar el choque.
+for f in (101,125,129,142,146):
+ hit(f,116,.052,.145,.34)
+ hit(f+.63,195,.031,.08,.54)
+for f,hz in [(52,784),(56,988),(115,988),(119,1318.5),(134,1174.66),(138,1568),(142,1975.53)]:
+ hit(f,hz,.084,.046)
 with wave.open(str(Path(sys.argv[1])/'saludo.wav'),'wb') as w:
  w.setparams((2,2,rate,0,'NONE','NONE'))
  w.writeframes((audio*.86/np.max(np.abs(audio))*32767).astype('<i2').tobytes())
