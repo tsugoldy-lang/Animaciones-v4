@@ -1,0 +1,7 @@
+{
+ "titulo":"El botón del ascensor",
+ "planos":[
+  {"frames":45,"desde":[0,-2.6,1.55],"hasta":[0,-1.35,1.18],"mira":[0,-0.66,1.03],"mm":38,"sorpresa":false,"texto":"Lo pulsó."},
+  {"frames":60,"desde":[0.32,-2.1,1.9],"hasta":[0,-3.7,1.65],"mira":[0,0,1.57],"mm":43,"sorpresa":true,"texto":"¿Otra vez?"}
+ ]
+}

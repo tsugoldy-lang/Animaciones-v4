@@ -1,0 +1,28 @@
+inicio_estimado_s,fin_estimado_s,duracion_s,encuadre,accion
+0.0,2.35,2.35,Botón y rostro,"Entrada axial al rojo, subida al techo y retorno. Conservar el botón como referencia espacial."
+2.35,4.65,2.3,Despacho,Revelar al jefe detrás del botón. Acercarse a la llave con la sonrisa sostenida.
+4.65,6.4,1.75,Oficina,Retroceso por el pasillo. Los puestos laterales se separan en perspectiva.
+6.4,7.45,1.05,Puerta,Desplazamiento lateral hasta alinear cartel y ventanilla. El marco ocupa el eje.
+7.45,9.55,2.1,Mesa,Entrada al cuarto verde. La diagonal amarilla unifica objetos sucesivos.
+9.55,10.6,1.05,Reloj,Detalle circular y descenso hacia el empleado. Reloj y cabeza se relevan en vertical.
+10.6,13.78,3.18,Empleado,"Abrir el plano para descubrir botas, teléfono y segundo personaje."
+13.78,16.2,2.42,Regalo,Solapamiento hacia el jefe en la puerta. Elevar tapa y separar el objeto del torso.
+16.2,17.5,1.3,Contraplano,Nuca en primer término y jefe al fondo. El objeto queda entre ambos.
+17.5,19.35,1.85,Escritorio,Inclinar hacia abajo y acercarse al dispositivo aislado.
+19.35,20.2,0.85,Reacción,"Cara frontal, gafas y sonrisa. Cambio de escala con eje central."
+20.2,21.55,1.35,Fantasía,Vista alta con horizonte inclinado. Contraste con las verticales anteriores.
+21.55,24.25,2.7,Oficina colectiva,Pasar entre cuerpos. Variar coincidencia de miradas mientras avanza el eje.
+24.25,25.85,1.6,Pantalla,El blanco desplaza al grupo. El dedo aporta escala y dirección.
+25.85,26.55,0.7,Marco,La imagen pequeña encuadrada se convierte en puente hacia el espacio de trabajo.
+26.55,28.7,2.15,Oficina abierta,Alejarse del marco para leer actividad colectiva.
+28.7,29.8,1.1,Calendario,Hojas cambiantes comprimen días en un espacio fijo.
+29.8,33.3,3.5,Umbral,Repetir al jefe en posición semejante. Acercamientos y gestos sustituyen cambios de set.
+33.3,36.45,3.15,Cuarto,Volver a tres cuartos alto. Muebles y sombra varían en torno al mismo cuerpo.
+36.45,39.7,3.25,Fachada,Alejamiento exterior. La ventana cálida pierde tamaño entre módulos azules.
+39.7,42.65,2.95,Compañía,Volver al interior. Acercamiento desde dos cuerpos hasta dos caras.
+42.65,45.15,2.5,Regreso,Puerta y recorrido hacia el mobiliario vacío.
+45.15,47.65,2.5,Huellas,Descender al tablero. Dejar tiempo para reconocer los dos círculos.
+47.65,49.55,1.9,Pasillo,Personajes laterales despejan la puerta central.
+49.55,51.85,2.3,Cambio de tono,Mantener puerta y pasar a azul. Recorrer pared hasta pulsador rojo.
+51.85,58.35,6.5,Explicación,El jefe entra junto al pulsador. Retroceder para descubrir caja y objetos sucesivos.
+58.35,60.497,2.147,Cierre,Regreso al cristal de la puerta. Reducir al empleado a una imagen encerrada.

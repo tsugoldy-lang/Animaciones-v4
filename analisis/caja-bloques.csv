@@ -1,0 +1,23 @@
+inicio_estimado_s,fin_estimado_s,duracion_s,encuadre,accion
+0.0,1.45,1.45,Mostrador,Establecer personaje y objeto con avance frontal.
+1.45,2.55,1.1,Inserto,Bajar rápido hacia el rectángulo central. Mantener legible el detalle.
+2.55,6.0,3.45,Reacción,"Volver al rostro. El objeto sube, los ojos cambian y la boca se aplana."
+6.0,9.0,3.0,Contracampo,"Solapar las dos vistas, conservar hombro en primer término y personaje de amarillo al fondo."
+9.0,10.7,1.7,Salida,El personaje gira y disminuye contra la puerta luminosa.
+10.7,12.4,1.7,Plano bajo,Cambio a la parte posterior del mueble. Piernas en alto y silueta invertida.
+12.4,14.3,1.9,Máscara,Aislar la cara dentro de una abertura oscura. Acercar el dibujo a su borde.
+14.3,16.3,2.0,Superficie,Recuperar perspectiva alta del mostrador y manos.
+16.3,17.35,1.05,Rostro,Subir al personaje sonriente antes de cambiar gama.
+17.35,21.65,4.3,Exterior,"Luna, agua y vehículo en profundidad. La silueta oscura destaca sobre el disco."
+21.65,23.8,2.15,Habitación,Reducir la imagen anterior a una burbuja y revelar al durmiente desde arriba.
+23.8,25.65,1.85,Trayecto,Cambiar azul por amanecer y seguir el vehículo en tres cuartos.
+25.65,28.25,2.6,Recepción,Nueva dominante cian. Avance hacia el personaje tras el cristal.
+28.25,32.6,4.35,Reacción secundaria,"Encuadre más cerrado, gesto de mano y cambio de boca. Conservar diagonales de mesa."
+32.6,43.7,11.1,Espera,"Reencuadre frontal. Cambiar pose, iluminar puerta, introducir figura desde el fondo y sumar personajes."
+43.7,45.55,1.85,Pared,Reencuadrar la escena como imagen plana. Las bandas diagonales dominan el fondo.
+45.55,48.15,2.6,Tablero,Abrir campo y descubrir repetición de documentos.
+48.15,49.8,1.65,Detalle,Acercarse al texto inferior. Cambiar escala sin perder el patrón.
+49.8,51.8,2.0,Muro azul,Seguir la columna de imágenes y la mano.
+51.8,54.5,2.7,Cenital,Objeto verde se abre y se cierra. Las hojas laterales guían la mirada al centro.
+54.5,55.8,1.3,Exterior de tienda,Seguir al personaje hacia la entrada iluminada.
+55.8,57.731,1.931,Retorno,Repetir el mostrador con sombrero en primer término. El encuadre recupera el inicio.
