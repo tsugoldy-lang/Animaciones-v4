@@ -163,21 +163,24 @@ def animate(name,side):
  # Escalar las piezas desde la cintura, dejando intacta la cabeza.
  for piece in body.children:
   if piece==head:
-   piece.location.z=piece.location.z*1.05+.073
-   piece.location.y+=.14
+   piece.location.z*=1.05
   else:
-   # Redondear la unión con el cuello sin estrechar la cintura.
-   if piece.type=='MESH' and piece.name.startswith(('Chaleco','Camisa','Borde camisa')):
-    for vertex in piece.data.vertices:
-     co=vertex.co
-     weight=ramp(co.z,2.59,3.13)
-     edge=min(1,abs(co.x-.56)/.47)
-     co.z-=.115*edge**2*weight
-     co.x=.56+(co.x-.56)*(1-.26*weight**2)
-   piece.location.x*=.9;piece.location.z=piece.location.z*1.05+.073
-   piece.location.y+=.14
+   piece.location.x*=.9;piece.location.z*=1.05
    piece.scale.x*=.9;piece.scale.z*=1.05
  body['ancho']=.9;body['altura']=1.05
+ # Usar los costados reales de la prenda, que no son simétricos.
+ border=next(o for o in body.children if o.name.startswith(('Chaleco · borde','Borde camisa')))
+ height=1.144-body.location.z
+ points=[border.location+v.co*border.scale for v in border.data.vertices]
+ crossing=[]
+ for edge in border.data.edges:
+  a,b=(points[i] for i in edge.vertices)
+  if min(a.z,b.z)<=height<max(a.z,b.z):
+   crossing.append(a.lerp(b,(height-a.z)/(b.z-a.z)).x)
+ lateral={-1:min(crossing),1:max(crossing)}
+ waist={-1:min(p.x for p in points),1:max(p.x for p in points)}
+ for d in (-1,1):
+  body['costado'+str(d)]=lateral[d]
  delay=0 if side<0 else 4
  expression(head,side,delay)
  limbs={}
@@ -200,7 +203,6 @@ def animate(name,side):
   air=.335*hop+.245*cheer+.15*last
   dip=sum(pulse(f-offset,a-7,a-2,a-2,a) for a,offset in [(84,0),(111,delay),(131,delay)])
   land=sum(pulse(f-offset,a,a+2,a+2,a+6) for a,offset in [(101,0),(125,delay),(142,delay)])
-  pumps=pulse(t,43,52,56,65)+pulse(t,99,110,122,128)+pulse(t,126,133,142,150)
   fiesta=ramp(t,40,60)
   bounce=sin((t-46)*.34)*fiesta
   up=ramp(f,65+delay,87)-ramp(f,102,126+delay)
@@ -228,9 +230,12 @@ def animate(name,side):
    tip=foot+V((d*(.1155+.08*air),-.18,-.34*lift*sin(2*pi*k) if t>=start else 0))
    bend(shoe,[foot,tip],f);move(toe,tip,f)
    move(contact,(foot.x,foot.y-.04,.015),f)
-   shoulder=pos+V((d*.265+lean*1.025+.31*yaw,-.275+d*.28*yaw,1.07+.022*d*side*bounce))
+   rotation=body.rotation_euler.to_matrix()
+   origin=pos+body.location
+   shoulder=origin+rotation @ V((lateral[d]-d*.049,-.275,height))
    move(shoulders[d],shoulder,f)
-   wrist=shoulder+V((d*(.195+.077*sin(phase)**2*walk),-.115+d*side*.415*cos(phase-.18)*walk,-1.154+.118*cos(phase-.18)**2*walk))
+   swing=d*side*cos(phase-.18)*walk
+   wrist=origin+rotation @ V((waist[d]+d*.113,-.30+.36*swing,.004+.075*swing**2))
    # Manos arriba, con desfase entre ambos lados y recuperación del codo.
    outer=d==side
    cheer_up=pulse(t,40+(4 if outer else 0),54,55,68) if t<70 else 0
@@ -239,7 +244,7 @@ def animate(name,side):
     reach=V((d*(.55+.11*cos(t*.34)),-.26,.77+.145*sin(t*.36)))
    else:
     strength=cheer_up*.78+pulse(t,102,115,121,130)+pulse(t,129,137,152,164)
-    reach=V((d*(.49+.094*cos(t*.34)),-.34,.78+.135*sin(t*.36)))
+    reach=V((d*(.39+.068*cos(t*.34)),-.34,.78+.135*sin(t*.36)))
    strength=min(1,strength)
    wrist=wrist.lerp(shoulder+reach,strength)+V((d*.14,-.54,0))*sin(pi*strength)
    if not outer:
@@ -258,6 +263,9 @@ def animate(name,side):
    pole.normalize()
    flex=sqrt(max(0,1.20**2-radius**2))
    elbow=shoulder.lerp(wrist,.5)+pole*(.86*flex)
+   # En reposo los dos brazos siguen la misma guía lateral.
+   guide=origin+rotation @ V((waist[d]+d*.155,-.36+.17*swing,.56))
+   elbow=guide.lerp(elbow,min(1,1.5*(strength+(0 if outer else h))))
    bend(arm,[shoulder,elbow,wrist],f);move(hand,wrist,f)
 animate('empleado',-1);animate('mateo',1)
 # Acento dibujado en el instante de contacto.

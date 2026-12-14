@@ -60,7 +60,7 @@ Para extraer una sola pose, reemplaza -a por -f y el número de cuadro. La lista
 
 ## Encuentro en el pasillo · tercera versión
 
-Los personajes se reconocen durante la caminata, saltan al chocar las manos y celebran con dos saltos más. El perfil de los hombros se redondea hacia el cuello y la cabeza está más centrada sobre la pelvis. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
+Los personajes se reconocen durante la caminata, saltan al chocar las manos y celebran con dos saltos más. Se conserva el perfil original de los hombros. Los anclajes de los brazos se sitúan a 0,049 unidades hacia dentro de cada costado, a la misma altura local. Las manos en reposo quedan a 0,113 unidades del borde lateral de la prenda. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
 
 Desde la raíz, con Blender 4.3.2, Python 3 con NumPy y pip, Bash y FFmpeg con libx264 y AAC, usa una carpeta de salida nueva.
 
@@ -78,8 +78,8 @@ MOTOR=cycles bash personajes/saludo.sh salida/cycles
 |---|---|
 | 1–76 | Caminata con apoyo fijo y balanceo de hombros |
 | 77–128 | Reconocimiento y frenado |
-| 129–180 | Preparación y despegue |
-| 181–193 | Contacto en el aire |
+| 129–179 | Preparación y despegue |
+| 180–193 | Contacto en el aire |
 | 194–300 | Risa, dos saltos desfasados y brazos en alto |
 
 Las curvas de movimiento se evalúan cada 1/60 s. Los tiempos de dirección y sonido se expresan en la escala original de 30 fps. El cuadro de salida correspondiente a un tiempo t es 2t − 1. La función expression de saludo.py anima la apertura ocular, la mirada, los párpados, las cejas y la sonrisa. Las gafas y el pelo siguen la cabeza. La cámara permanece cerca de la vista frontal.

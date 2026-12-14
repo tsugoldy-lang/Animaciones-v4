@@ -15,6 +15,15 @@ for torso in find('CTRL · Camisa'):
    assert tuple(part.scale)==(1.,1.,1.)
   else:
    assert abs(part.scale.x-.90)<1e-6 and abs(part.scale.z-1.05)<1e-6
+torsos=find('CTRL · Camisa')
+anchors=find('Hombro')
+assert len(anchors)==4
+bounds=[]
+for torso in torsos:
+ border=next(o for o in torso.children if o.name.startswith(('Chaleco · borde','Borde camisa')))
+ transform=torso.matrix_world.inverted() @ border.matrix_world
+ xs=[(transform @ vertex.co).x for vertex in border.data.vertices]
+ bounds.append((min(xs),max(xs)))
 holds=[None]*4
 contacts=[]
 arms=find('Brazo')
@@ -25,6 +34,16 @@ apertures=[[] for _ in eyes]
 flights=[[],[]]
 for f in range(1,301):
  s.frame_set(f)
+ for i,torso in enumerate(torsos):
+  local=torso.matrix_world.inverted()
+  for j,d in enumerate((-1,1)):
+   point=local @ anchors[2*i+j].location
+   margin=d*(torso['costado'+str(d)]-point.x)
+   assert abs(margin-.049)<1e-5,(f,margin)
+   if f<=78:
+    hand=local @ hands[2*i+j].location
+    assert abs(d*(hand.x-bounds[i][j])-.113)<1e-5
+   assert abs(point.z+torso.location.z-1.144)<1e-5
  gap=(hands[1].location-hands[2].location).length
  if gap<=.168:contacts.append(f)
  for j,o in enumerate(eyes):apertures[j].append(o.scale.z)
@@ -50,6 +69,6 @@ for f in range(1,301):
 assert all(len(jumps)==3 for jumps in flights)
 assert all(min(values)<.005 and max(values)>.09 for values in apertures)
 print('Saltos por personaje', [[(v[0],v[-1]) for v in jumps] for jumps in flights])
-assert 183 in contacts and 191 in contacts,contacts
+assert 183 in contacts and 191 in contacts and all(178 <= f <= 195 for f in contacts),contacts
 print('Contacto de manos',contacts)
 print('300 cuadros comprobados')
