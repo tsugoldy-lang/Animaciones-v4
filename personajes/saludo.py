@@ -9,7 +9,7 @@ b.ops.wm.read_factory_settings(use_empty=True)
 s=b.context.scene
 s.render.engine='CYCLES';s.cycles.samples=16;s.cycles.use_denoising=False
 s.render.resolution_x=1080;s.render.resolution_y=1920;s.render.resolution_percentage=100
-s.render.filepath='//f_';s.render.fps=60;s.frame_end=300
+s.render.filepath='//f_';s.render.fps=60;s.frame_end=600
 s.view_settings.view_transform='Standard'
 def mat(h):
  if h in b.data.materials:return b.data.materials[h]
@@ -98,7 +98,8 @@ def actor(name):
   for q in children[o]:visit(q)
  visit(root)
  return root,torso,head
-timeline=[1+i/2 for i in range(300)]
+timeline=[1+i/2 for i in range(600)]
+SHIFT=171  # Segundo acto: repetición desplazada del choque.
 def pulse(t,a,b,c,d):
  return ramp(t,a,b)-ramp(t,c,d)
 
@@ -126,13 +127,13 @@ def expression(head,side,delay):
                curve('Párpado'+label,.018,pigment),curve('Ceja'+label,.018,pigment)))
  smile=curve('Sonrisa'+str(side),.018,pigment)
  mouth=spot('Boca','502739');teeth=spot('Dientes','FFFEF9');tongue=spot('Lengua','F47E74')
- for f in range(1,152):
+ for f in range(1,302):
   t=f-delay
-  wow=pulse(t,29,37,42,51)
+  wow=pulse(t,29,37,42,51)+pulse(t,236,244,250,259)
   joy=ramp(t,41,57)
   laugh=joy*(.52+.48*sin((t-54)*.37))
-  blink=sum(pulse(t,a,a+2,a+2,a+5) for a in (18,46,68,104,137))
-  shut=max(blink,pulse(t,51,57,62,67),pulse(f,86,91,97,102),pulse(t,111,118,125,131),ramp(t,137,144))
+  blink=sum(pulse(t,a,a+2,a+2,a+5) for a in (18,46,68,104,168,196,227,288))
+  shut=max(blink,pulse(t,51,57,62,67),pulse(f,86,91,97,102),pulse(t,111,118,125,131),ramp(t,137,144)-ramp(t,157,163),pulse(f,86+SHIFT,91+SHIFT,97+SHIFT,102+SHIFT),pulse(t,276,283,290,296))
   gaze=-side*(.005+.029*pulse(t,18,34,99,122))
   for d,eye,glint,lid,brow in eyes:
    x=(.19*d-.065) if glasses else (.155*d-.075)
@@ -197,15 +198,15 @@ def animate(name,side):
   t=max(0,f-1-delay);phase=t*pi/15
   walk=1-ramp(t,44,60)
   # Despegue compartido, luego dos saltos a destiempo.
-  hop=flight(f,84,17)
-  cheer=flight(f-delay,111,14)
-  last=flight(f-delay,131,11)
+  hop=flight(f,84,17)+flight(f,84+SHIFT,17)
+  cheer=flight(f-delay,111,14)+flight(f-delay,172,14)+flight(f-delay,202,14)
+  last=flight(f-delay,131,11)+flight(f-delay,224,11)
   air=.335*hop+.245*cheer+.15*last
-  dip=sum(pulse(f-offset,a-7,a-2,a-2,a) for a,offset in [(84,0),(111,delay),(131,delay)])
-  land=sum(pulse(f-offset,a,a+2,a+2,a+6) for a,offset in [(101,0),(125,delay),(142,delay)])
+  dip=sum(pulse(f-offset,a-7,a-2,a-2,a) for a,offset in [(84,0),(111,delay),(131,delay),(172,delay),(202,delay),(224,delay),(84+SHIFT,0)])
+  land=sum(pulse(f-offset,a,a+2,a+2,a+6) for a,offset in [(101,0),(125,delay),(142,delay),(186,delay),(216,delay),(235,delay),(101+SHIFT,0)])
   fiesta=ramp(t,40,60)
   bounce=sin((t-46)*.34)*fiesta
-  up=ramp(f,65+delay,87)-ramp(f,102,126+delay)
+  up=sum(ramp(f-o,65+delay,87)-ramp(f-o,102,126+delay) for o in (0,SHIFT))
   pos=center(t);pos.x+=side*(-.05*sin(phase)*walk+.06*bounce+.036*last)
   pos.z=1.596+.067*sin(phase)**2*walk+.023*bounce+air-.155*dip-.092*land
   move(root,pos,f);move(shadow,(pos.x,pos.y,.007),f)
@@ -240,17 +241,17 @@ def animate(name,side):
    outer=d==side
    cheer_up=pulse(t,40+(4 if outer else 0),54,55,68) if t<70 else 0
    if outer:
-    strength=cheer_up*.87+pulse(t,70,85,97,106)*.82+pulse(t,103,113,117,126)+pulse(t,125,134,152,164)
+    strength=cheer_up*.87+pulse(t,70,85,97,106)*.82+pulse(t,103,113,117,126)+pulse(t,125,134,152,164)+pulse(t,168,176,190,198)+pulse(t,198,206,218,228)+pulse(t-SHIFT,70,85,97,106)*.82+pulse(t-SHIFT,103,113,117,126)+ramp(t,282,292)
     reach=V((d*(.55+.11*cos(t*.34)),-.26,.77+.145*sin(t*.36)))
    else:
-    strength=cheer_up*.78+pulse(t,102,115,121,130)+pulse(t,129,137,152,164)
+    strength=cheer_up*.78+pulse(t,102,115,121,130)+pulse(t,129,137,152,164)+pulse(t,183,191,206,214)+pulse(t-SHIFT,102,115,121,130)+ramp(t,285,295)
     reach=V((d*(.39+.068*cos(t*.34)),-.34,.78+.135*sin(t*.36)))
    strength=min(1,strength)
    wrist=wrist.lerp(shoulder+reach,strength)+V((d*.14,-.54,0))*sin(pi*strength)
    if not outer:
-    h=ramp(f,61+delay,80+delay)-ramp(f,99,111+delay)
+    h=sum(ramp(f-o,61+delay,80+delay)-ramp(f-o,99,111+delay) for o in (0,SHIFT))
     ready=shoulder+V((d*(.39+.085*sin((f-70)*.37)),-.32,.48+.14*cos((f-74)*.39)))
-    clap=ramp(f,82,92)-ramp(f,96,104)
+    clap=sum(ramp(f-o,82,92)-ramp(f-o,96,104) for o in (0,SHIFT))
     target=ready.lerp(V((side*.074,-.61,3.55)),clap)
     wrist=wrist.lerp(target,h)+V((d*.10,-.42,0))*sin(pi*h)
    # Resolver la flexión según la distancia hombro-muñeca.
@@ -272,17 +273,18 @@ animate('empleado',-1);animate('mateo',1)
 for i in (-1,0,1):
  ray=wire('Destello',.021,2,'FFB91F')
  for f in timeline:
-  a=ramp(f,90,94);bump=ramp(f,94,99)
+  o=SHIFT if f>170 else 0
+  a=ramp(f-o,90,94);bump=ramp(f-o,94,99)
   origin=V((0,-.68,3.58));direction=V((.54*i,0,1-.27*abs(i)))
   bend(ray,[origin+direction*(.11+.12*a+.25*bump),origin+direction*(.11+.37*a)],f)
 b.ops.object.camera_add()
 cam=s.camera=b.context.object;cam.data.lens=41;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 for f in timeline:
- x=-.48+.96*ramp(f,1,88)-.89*ramp(f,88,151)
- dist=11.45-1.72*ramp(f,1,86)+.28*ramp(f,96,151)
- target=V((0,0,2.22+.24*ramp(f,55,90)-.24*ramp(f,97,146)))
+ x=-.48+.96*ramp(f,1,88)-.89*ramp(f,88,151)+.75*ramp(f,151,240)-.34*ramp(f,240,301)
+ dist=11.45-1.72*ramp(f,1,86)+.28*ramp(f,96,151)-.3*ramp(f,226,257)+.9*ramp(f,268,301)
+ target=V((0,0,2.22+.24*ramp(f,55,90)-.24*ramp(f,97,146)+.24*ramp(f,226,261)-.24*ramp(f,268,298)))
  move(cam,(x,-dist,3.62-.82*ramp(f,8,88)),f)
  key(cam,'rotation_euler',(target-cam.location).to_track_quat('-Z','Y').to_euler(),f)
-for f,title in [(1,'Entrada'),(39,'Se reconocen'),(65,'Saludo'),(92,'Contacto'),(105,'Risa')]:s.timeline_markers.new(title,frame=round(2*f-1))
+for f,title in [(1,'Entrada'),(39,'Se reconocen'),(65,'Saludo'),(92,'Contacto'),(105,'Risa'),(168,'Baile'),(255,'Segundo choque'),(282,'Final')]:s.timeline_markers.new(title,frame=round(2*f-1))
 s.frame_set(1)
 b.ops.wm.save_as_mainfile(filepath=str(out/'Saludo.blend'),compress=True)

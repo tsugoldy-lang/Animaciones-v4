@@ -1,4 +1,4 @@
-"""Pruebas sobre la escena generada de 300 cuadros."""
+"""Pruebas sobre la escena generada de 600 cuadros."""
 import bpy
 from bpy_extras.object_utils import world_to_camera_view
 s=bpy.context.scene
@@ -7,7 +7,7 @@ def find(name):
 feet=find('Zapato')
 hands=find('Mano')
 assert len(feet)==len(hands)==4
-assert s.render.fps==60 and s.frame_end==300
+assert s.render.fps==60 and s.frame_end==600
 assert len(find('CTRL · Camisa'))==2
 for torso in find('CTRL · Camisa'):
  for part in torso.children:
@@ -32,7 +32,7 @@ eyes=find('Pupila')
 assert len(arms)==len(legs)==len(eyes)==4
 apertures=[[] for _ in eyes]
 flights=[[],[]]
-for f in range(1,301):
+for f in range(1,601):
  s.frame_set(f)
  for i,torso in enumerate(torsos):
   local=torso.matrix_world.inverted()
@@ -66,9 +66,9 @@ for f in range(1,301):
    if holds[j] is not None:assert (ankle-holds[j]).length<.001,(f,j)
    holds[j]=ankle.copy()
   else:holds[j]=None
-assert all(len(jumps)==3 for jumps in flights)
+assert all(len(jumps)==7 for jumps in flights)
 assert all(min(values)<.005 and max(values)>.09 for values in apertures)
 print('Saltos por personaje', [[(v[0],v[-1]) for v in jumps] for jumps in flights])
-assert 183 in contacts and 191 in contacts and all(178 <= f <= 195 for f in contacts),contacts
+assert {183,191,525,533}<=set(contacts) and all(178<=f<=195 or 520<=f<=537 for f in contacts),contacts
 print('Contacto de manos',contacts)
-print('300 cuadros comprobados')
+print('600 cuadros comprobados')

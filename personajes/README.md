@@ -68,7 +68,7 @@ Desde la raíz, con Blender 4.3.2, Python 3 con NumPy y pip, Bash y FFmpeg con l
 bash personajes/saludo.sh salida/euforia
 ```
 
-El proceso genera las bibliotecas, Saludo.blend, saludo.wav y Saludo.mp4 de 1080 × 1920 a 60 fps. El montaje añade el audio sintético. El render predeterminado usa EGL en Linux con ModernGL y glcontext instalados localmente para la versión de Python de Blender. Evalúa las mallas y curvas de la escena en cada cuadro, rasteriza a 2160 × 3840 y reduce con Lanczos. Está diseñado para los materiales planos y los colores de vértice de esta escena. No interpreta nodos arbitrarios. Para renderizar con Cycles y guardar los PNG individuales, usa otra carpeta y ejecuta:
+El proceso genera las bibliotecas, Saludo.blend, saludo.wav y Saludo.mp4 de 1080 × 1920 a 60 fps y 10 s. El montaje añade el audio sintético. El render predeterminado usa EGL en Linux con ModernGL y glcontext instalados localmente para la versión de Python de Blender. Evalúa las mallas y curvas de la escena en cada cuadro, rasteriza a 2160 × 3840 y reduce con Lanczos. Está diseñado para los materiales planos y los colores de vértice de esta escena. No interpreta nodos arbitrarios. Para renderizar con Cycles y guardar los PNG individuales, usa otra carpeta y ejecuta:
 
 ```bash
 MOTOR=cycles bash personajes/saludo.sh salida/cycles
@@ -81,7 +81,10 @@ MOTOR=cycles bash personajes/saludo.sh salida/cycles
 | 129–179 | Preparación y despegue |
 | 180–193 | Contacto en el aire |
 | 194–300 | Risa, dos saltos desfasados y brazos en alto |
+| 301–504 | Baile con tres saltos alternos por personaje |
+| 505–540 | Segundo choque de manos en el aire |
+| 541–600 | Pose final con los dos brazos en alto |
 
 Las curvas de movimiento se evalúan cada 1/60 s. Los tiempos de dirección y sonido se expresan en la escala original de 30 fps. El cuadro de salida correspondiente a un tiempo t es 2t − 1. La función expression de saludo.py anima la apertura ocular, la mirada, los párpados, las cejas y la sonrisa. Las gafas y el pelo siguen la cabeza. La cámara permanece cerca de la vista frontal.
 
-La verificación previa al render recorre los 300 cuadros y comprueba escala, encuadre de las manos, contacto y estabilidad de los tobillos en apoyo. También verifica tres saltos por personaje, la variación de apertura de los cuatro ojos y la unión de las manos y los pies a sus extremidades.
+La verificación previa al render recorre los 600 cuadros y comprueba escala, encuadre de las manos, contacto y estabilidad de los tobillos en apoyo. También verifica siete saltos por personaje, los dos choques de manos, la variación de apertura de los cuatro ojos y la unión de las manos y los pies a sus extremidades.
