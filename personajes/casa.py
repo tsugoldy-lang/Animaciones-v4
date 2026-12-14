@@ -44,14 +44,14 @@ void main(){
   c=a.rgb*mix(vec3(1.),vec3(.82,.86,1.),night);alpha=a.a;
  }else if(col.y<0.){
   float r=length((uv-.5)*2.);
-  alpha=.48*(1.-smoothstep(.15,1.,r));if(alpha<.01)discard;c=vec3(.07,.04,.15);
+  alpha=.63*(1.-smoothstep(.15,1.,r));if(alpha<.01)discard;c=vec3(.07,.04,.15);
  }else if(col.z<0.){c=vec3(col.xy,-col.z);}
  else{
   vec3 N=normalize(n);
   float key=max(0.,dot(N,normalize(vec3(-.42,.8,.48))));
   float bounce=max(0.,dot(N,normalize(vec3(.9,.45,-.3))));
   vec3 warm=vec3(1.,.62,.23)*exp(-.69*length(p-vec3(-2.38,1.7,-.6)));
-  vec3 light=mix(vec3(.68,.61,.62)+key*vec3(.5,.51,.52),vec3(.33,.37,.59)+key*vec3(.24,.29,.4),night);
+  vec3 light=mix(vec3(.68,.61,.62)+key*vec3(.5,.51,.52),vec3(.21,.28,.66)+key*vec3(.26,.3,.51),night);
   c=c*(light+vec3(.09,.15,.24)*bounce+warm*1.7)+warm*.31;
   if(p.y<.01)c*=.97+.03*cos(91.*p.x+sin(6.*p.z));
  }
@@ -151,6 +151,7 @@ def ease(a, b):
 
 
 def camera(x, y, z, X, Y, Z, fov=49):
+    global vp
     eye = np.array([x, y, z])
     back = norm(eye - [X, Y, Z])
     right = norm(np.cross([0, 1, 0], back))
@@ -461,20 +462,20 @@ def lounge(x):
     art(-0.63)
     box(-0.2, 0.012, 0.62, 3.85, 0.016, 2.02, "a64146")
     box(-0.2, 0.024, 0.62, 3.68, 0.01, 1.88, "f9b968")
-    box(-0.2, 0.031, 0.62, 3.59, 0.01, 1.79, "ba514c")
+    box(-0.2, 0.031, 0.62, 3.59, 0.01, 1.79, "eed6bc")
     for k in range(15):
         for z in [-0.12, 1.36]:
-            box(-1.88 + 0.24 * k, 0.041, z, 0.1, 0.01, 0.1, "fbc278", 0, 0.78)
+            box(-1.88 + 0.24 * k, 0.041, z, 0.1, 0.01, 0.1, "bf937e", 0, 0.78)
     shadow(x, -0.67, 1.88, 0.88, 0.046)
     for j in [-1, 1]:
         for z in [-0.2, -1.05]:
             box(x + 1.19 * j, 0.13, z, 0.13, 0.24, 0.13, "4a2635")
-    box(x, 0.31, -0.65, 2.88, 0.33, 1.16, "14616c", 1)
-    box(x, 0.79, -1.11, 2.88, 1.02, 0.38, "207884", 1)
+    box(x, 0.31, -0.65, 2.88, 0.33, 1.16, "97303b", 1)
+    box(x, 0.79, -1.11, 2.88, 1.02, 0.38, "a52e39", 1)
     for j in [-1, 1]:
-        box(x + j * 0.62, 0.545, -0.55, 1.22, 0.21, 0.89, "4bc1b3", 1)
-        box(x + j * 0.61, 0.997, -0.929, 1.20, 0.62, 0.29, "3cb0ab", 1)
-        box(x + j * 1.34, 0.64, -0.62, 0.31, 0.68, 1.19, "278993", 1)
+        box(x + j * 0.62, 0.545, -0.55, 1.22, 0.21, 0.89, "f57554", 1)
+        box(x + j * 0.61, 0.997, -0.929, 1.20, 0.62, 0.29, "e54a3d", 1)
+        box(x + j * 1.34, 0.64, -0.62, 0.31, 0.68, 1.19, "d7463f", 1)
     box(x - 0.85, 0.897, -0.55, 0.52, 0.5, 0.20, "f5ad42", 1, -0.26)
     box(x + 0.81, 0.87, -0.57, 0.54, 0.46, 0.22, "ec7157", 1, 0.25)
     plant(2.57, -0.51)
@@ -844,88 +845,89 @@ def frame(i):
     return im
 
 
-if sys.argv[-1] == "test":
-    sheet = Image.new("RGB", (1080, 1280))
-    for j, T in enumerate(
-        [
-            0.1,
-            1.6,
-            2,
-            3.6,
-            4.7,
-            5.9,
-            8,
-            9,
-            11,
-            12.6,
-            14.7,
-            15.5,
-            17.2,
-            18.8,
-            20.85,
-            21.4,
-            22.97,
-            23.7,
-            24.96,
-            25.7,
-            27.9,
-            28.45,
-            29,
-            29.9,
+if __name__ == "__main__":
+    if sys.argv[-1] == "test":
+        sheet = Image.new("RGB", (1080, 1280))
+        for j, T in enumerate(
+            [
+                0.1,
+                1.6,
+                2,
+                3.6,
+                4.7,
+                5.9,
+                8,
+                9,
+                11,
+                12.6,
+                14.7,
+                15.5,
+                17.2,
+                18.8,
+                20.85,
+                21.4,
+                22.97,
+                23.7,
+                24.96,
+                25.7,
+                27.9,
+                28.45,
+                29,
+                29.9,
+            ]
+        ):
+            sheet.paste(
+                frame(round(T * 30)).resize((180, 320)), (180 * (j % 6), 320 * (j // 6))
+            )
+        sheet.save(out / "planos.jpg", quality=94)
+    else:
+        cmd = [
+            "ffmpeg",
+            "-y",
+            "-loglevel",
+            "error",
+            "-f",
+            "rawvideo",
+            "-s",
+            "720x1280",
+            "-pix_fmt",
+            "rgb24",
+            "-r",
+            "30",
+            "-i",
+            "-",
+            "-i",
+            sys.argv[1],
+            "-c:v",
+            "libx264",
+            "-crf",
+            "15",
+            "-threads",
+            "2",
+            "-preset",
+            "veryfast",
+            "-pix_fmt",
+            "yuv420p",
+            "-c:a",
+            "aac",
+            "-b:a",
+            "224k",
+            "-movflags",
+            "+faststart",
+            str(out / "Una-pulgada.mp4"),
         ]
-    ):
-        sheet.paste(
-            frame(round(T * 30)).resize((180, 320)), (180 * (j % 6), 320 * (j // 6))
-        )
-    sheet.save(out / "planos.jpg", quality=94)
-else:
-    cmd = [
-        "ffmpeg",
-        "-y",
-        "-loglevel",
-        "error",
-        "-f",
-        "rawvideo",
-        "-s",
-        "720x1280",
-        "-pix_fmt",
-        "rgb24",
-        "-r",
-        "30",
-        "-i",
-        "-",
-        "-i",
-        sys.argv[1],
-        "-c:v",
-        "libx264",
-        "-crf",
-        "15",
-        "-threads",
-        "2",
-        "-preset",
-        "veryfast",
-        "-pix_fmt",
-        "yuv420p",
-        "-c:a",
-        "aac",
-        "-b:a",
-        "224k",
-        "-movflags",
-        "+faststart",
-        str(out / "Una-pulgada.mp4"),
-    ]
-    with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
-        for i in range(900):
-            im = frame(i)
-            if i in (55, 165, 263, 351, 457, 545, 637, 697, 764, 851):
-                before = last
-                cut = i
-            if i >= 55 and i - cut < 4:
-                im = Image.blend(before, im, (i - cut + 1) / 5)
-            p.stdin.write(im.tobytes())
-            last = im
-            if i % 90 == 0:
-                print(i, flush=True)
-        p.stdin.close()
-        if p.wait():
-            raise RuntimeError("FFmpeg")
+        with subprocess.Popen(cmd, stdin=subprocess.PIPE) as p:
+            for i in range(900):
+                im = frame(i)
+                if i in (55, 165, 263, 351, 457, 545, 637, 697, 764, 851):
+                    before = last
+                    cut = i
+                if i >= 55 and i - cut < 4:
+                    im = Image.blend(before, im, (i - cut + 1) / 5)
+                p.stdin.write(im.tobytes())
+                last = im
+                if i % 90 == 0:
+                    print(i, flush=True)
+            p.stdin.close()
+            if p.wait():
+                raise RuntimeError("FFmpeg")
