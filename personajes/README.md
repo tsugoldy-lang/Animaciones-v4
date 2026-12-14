@@ -1,18 +1,28 @@
-# Nico · primer personaje
+# Empleado · Japón, 5,500 s
 
-![Calma, saludo y sorpresa](poses.jpg)
+[Escena de Blender](Empleado.blend) · [Generador](empleado.py) · [Render transparente](empleado.png)
 
-Abre [Nico.blend](Nico.blend) con Blender 4.3.2. Usa F12 en los cuadros 1, 31 y 61 para ver calma, saludo y sorpresa con contornos y fondo transparente. En modo sólido el contorno está en alambre para dejar visible la superficie. El sombreado usa una dirección de luz fija y emisión.
+<img src="empleado.png" width="320" alt="Empleado de camisa azul en el paso de la referencia">
 
-En el Outliner selecciona los objetos CTRL para girar la cabeza, el torso y las articulaciones. Usa el botón de superposiciones para ver los controles. La jerarquía usa rotaciones locales (FK). Los tres grupos EXP alternan mediante claves de escala constantes. Para cambiar la cara en otro cuadro asigna escala 1 a la expresión elegida y 0,0001 a las demás e inserta las tres claves de escala.
+Se usa como plantilla el empleado de la derecha. Mantener las proporciones, la expresión, el color del vestuario y la posición de cámara de la toma proporcionada. Para cualquier corrección, comparar a la misma escala y con una superposición al 50 %.
 
-Las poses sirven para revisar diseño y silueta. El apoyo de los pies es manual. No incluye cinemática inversa, sincronización labial ni un ciclo de marcha.
+## Registro de la toma
 
-## Regenerar desde la raíz
+En una extracción de 540 × 960 del vídeo a 5,500 s se recorta una región de 336 × 482 con origen (39, 292) y se ajusta a 320 × 459. Todas las coordenadas del generador están en esa plantilla, con origen arriba a la izquierda. Un metro de escena representa 100 píxeles. La coordenada de profundidad positiva se acerca a cámara.
+
+- Contorno del render a umbral alfa 50 % en la plantilla, 133 × 408 px desde (151, 35).
+- Centros de ojos de diseño en (194, 96) y (225, 96,5). El borde del párpado toca cada ojo.
+- La tarjeta está centrada en (219, 229) y los pies terminan a alturas diferentes.
+
+La cabeza y camisa se construyen mediante perfiles de malla. El flequillo, la corbata y la identificación usan superficies frontales. Las extremidades son curvas editables. La iluminación está incorporada en los colores de vértice y materiales de emisión. Los controles permiten transformar grupos completos. Es una pose fija para la vista de cámara, sin ciclo de marcha. No se ha validado la espalda ni el perfil. Las zonas detrás del texto están interpoladas.
+
+## Reproducir
+
+Desde la raíz del repositorio en Blender 4.3.2, ejecutar en un proceso nuevo.
 
 ```bash
-blender -b --factory-startup --python-exit-code 1 -P personajes/nico.py -- salida/nico
-blender -b salida/nico/Nico.blend -f 1,31,61
+blender -b --factory-startup --python-exit-code 1 -P personajes/empleado.py -- salida/empleado
+blender -b salida/empleado/Empleado.blend -o //empleado_ -f 1
 ```
 
-El script crea una escena nueva. Usa un proceso independiente y una carpeta nueva para conservar cambios manuales. Los PNG tienen 800 × 1100 píxeles. Para usarlo en otra escena incorpora la jerarquía CTRL · Nico y sus descendientes. La cámara de retrato es independiente.
+Usar F12 para ver los materiales. Se genera un PNG RGBA de 1280 × 1836. La vista previa del repositorio está a media resolución.
