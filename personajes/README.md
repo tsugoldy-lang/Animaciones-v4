@@ -58,24 +58,30 @@ blender -b salida/poses/mateo.blend -a
 
 Para extraer una sola pose, reemplaza -a por -f y el número de cuadro. La lista poses en repertorio.py contiene las inclinaciones y los recorridos de los brazos en píxeles de plantilla. Se cambia la visibilidad de las piezas con claves en cada cuadro. Se diseñaron para la vista frontal y no se interpolan como un ciclo de movimiento.
 
-## Encuentro en el pasillo
+## Encuentro en el pasillo · segunda versión
 
-El empleado y Mateo caminan hacia la cámara, se reconocen, chocan las manos y se ríen. La cámara se desplaza lateralmente y se aproxima en una sola toma. El decorado y el saludo son originales. Los rasgos faciales y las credenciales se diseñaron para ángulos cercanos a la vista frontal.
+Los personajes caminan hacia la cámara, se reconocen, chocan las manos y se ríen. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
 
-Desde la raíz, con Blender 4.3.2, Python 3 con NumPy, Bash y FFmpeg con libx264 y AAC, ejecuta en una carpeta de salida nueva.
+Desde la raíz, con Blender 4.3.2, Python 3 con NumPy y pip, Bash y FFmpeg con libx264 y AAC, usa una carpeta de salida nueva.
 
 ```bash
-bash personajes/saludo.sh salida/saludo
+bash personajes/saludo.sh salida/fluido
 ```
 
-El proceso genera las bibliotecas, Saludo.blend, 150 PNG de 540 × 960, saludo.wav y Saludo.mp4 a 30 fps. El audio sintético se añade al MP4 durante el montaje. La escena Blender conserva los controles, las curvas de las extremidades y la cámara. Las expresiones cambian por sustitución de formas. El movimiento de las extremidades se calcula en coordenadas de la escena para este recorrido específico.
+El proceso genera las bibliotecas, Saludo.blend, saludo.wav y Saludo.mp4 de 1080 × 1920 a 60 fps. El montaje añade el audio sintético. El render predeterminado usa EGL en Linux con ModernGL y glcontext instalados localmente para la versión de Python de Blender. Evalúa las mallas y curvas de la escena en cada cuadro, rasteriza a 2160 × 3840 y reduce con Lanczos. Está diseñado para los materiales planos y los colores de vértice de esta escena. No interpreta nodos arbitrarios. Para renderizar con Cycles y guardar los PNG individuales, usa otra carpeta y ejecuta:
+
+```bash
+MOTOR=cycles bash personajes/saludo.sh salida/cycles
+```
 
 | Cuadro | Acción |
 |---|---|
-| 1–38 | Entrada con pasos desfasados |
-| 39–64 | Cambio de mirada y expresión al reconocerse |
-| 65–90 | Elevación de brazos y acercamiento |
-| 91–97 | Contacto de las manos |
-| 98–150 | Separación, risa y cierre |
+| 1–76 | Caminata con apoyo fijo y balanceo de hombros |
+| 77–128 | Reconocimiento y frenado |
+| 129–180 | Elevación de brazos en arco |
+| 181–193 | Contacto de las manos |
+| 194–300 | Separación, risa y cierre |
 
-La verificación previa al render recorre los 150 cuadros y comprueba que los centros de las manos se mantengan en cuadro, que haya contacto al saludar y que los tobillos en apoyo permanezcan fijos. Si se cambian los tiempos de la acción, ajustar también la prueba y sonido.py.
+Las curvas de movimiento se evalúan cada 1/60 s. Los tiempos de dirección y sonido se expresan en la escala original de 30 fps. El cuadro de salida correspondiente a un tiempo t es 2t − 1. Las caras cambian por sustitución de formas y la cámara permanece cerca de la vista frontal.
+
+La verificación previa al render recorre los 300 cuadros y comprueba escala, encuadre de las manos, contacto y estabilidad de los tobillos en apoyo.
