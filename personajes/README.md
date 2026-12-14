@@ -85,3 +85,26 @@ MOTOR=cycles bash personajes/saludo.sh salida/cycles
 Las curvas de movimiento se evalúan cada 1/60 s. Los tiempos de dirección y sonido se expresan en la escala original de 30 fps. El cuadro de salida correspondiente a un tiempo t es 2t − 1. La función expression de saludo.py anima la apertura ocular, la mirada, los párpados, las cejas y la sonrisa. Las gafas y el pelo siguen la cabeza. La cámara permanece cerca de la vista frontal.
 
 La verificación previa al render recorre los 300 cuadros y comprueba escala, encuadre de las manos, contacto y estabilidad de los tobillos en apoyo. También verifica tres saltos por personaje, la variación de apertura de los cuatro ojos y la unión de las manos y los pies a sus extremidades.
+
+## Cámara en vuelo · toma continua
+
+Partiendo de la escena del saludo ya generada, usa una carpeta de salida diferente para conservar la toma anterior.
+
+```bash
+bash personajes/vuelo.sh salida/euforia salida/vuelo
+```
+
+El archivo Vuelo.blend conserva la cámara frontal y activa una segunda cámara. Vuelo.mp4 incorpora cuatro barridos de aire estéreo sincronizados con los cambios de dirección. En Blender la escena queda sin mezcla de sonido. Para recuperar exactamente la actuación frontal usa Saludo.blend, porque la nueva toma compensa parcialmente la orientación de las cabezas para mantener alineadas las capas de la cara.
+
+| Cuadros | Encuadre y recorrido |
+|---|---|
+| 1–36 | Salida desde los archivadores de la izquierda. Mateo entra después del empleado. |
+| 37–90 | Ascenso y cruce al lado derecho del pasillo. |
+| 91–145 | Descenso hasta el contrapicado y viraje a la izquierda. |
+| 146–193 | Ascenso hacia el choque de manos. Se recortan los brazos exteriores en el acercamiento. |
+| 194–235 | Arco a la derecha con vista alta de la celebración. |
+| 236–300 | Retroceso, descenso y recuperación del horizonte. |
+
+En vuelo.py, cada fila de flight indica cuadro, posición XYZ, objetivo XYZ, inclinación lateral en grados y focal en mm. Se interpolan con curvas cúbicas de Hermite y se guardan claves de posición, cuaternión y focal por cuadro. El sensor vertical es de 36 mm. Para ajustar el recorrido edita las filas y regenera desde la escena base.
+
+La prueba comprueba continuidad de la trayectoria, altura, centros de ojos a partir del cuadro 37 y posición de ambas manos durante el contacto. La legibilidad y las oclusiones requieren revisión visual.

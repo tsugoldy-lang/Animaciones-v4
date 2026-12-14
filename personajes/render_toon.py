@@ -71,7 +71,7 @@ if '--prueba' in sys.argv:
  for f in (1,70,107,128,156,185,209,237,271,299):
   subprocess.run(args+vf+['-frames:v','1',str(out/f'prueba{f:03}.png')],input=draw(f),check=True)
 else:
- cmd=args+['-i',str(out/'saludo.wav')]+vf+['-c:v','libx264','-threads','3','-preset','veryfast','-crf','14','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(out/'Saludo.mp4')]
+ cmd=args+['-i',str(out/'saludo.wav')]+vf+['-c:v','libx264','-threads','3','-preset','veryfast','-crf','14','-pix_fmt','yuv420p','-colorspace','bt709','-color_primaries','bt709','-color_trc','bt709','-c:a','aac','-b:a','192k','-movflags','+faststart',str(out/(Path(bpy.data.filepath).stem+'.mp4'))]
  with subprocess.Popen(cmd,stdin=subprocess.PIPE) as proc:
   for f in range(1,s.frame_end+1):
    proc.stdin.write(draw(f))
