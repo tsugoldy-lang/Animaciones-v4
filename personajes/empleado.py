@@ -60,7 +60,7 @@ def interp(rows,y):
  return rows[-1][1:]
 def loft(name,p,rows,d,h):
  v=[];f=[];n=64
- if len(rows)>8 and p in (head,torso) and rows[0][2]-rows[0][1]>1:
+ if len(rows)>5 and p in (head,torso) and rows[0][2]-rows[0][1]>1:
   smooth=[]
   for i,(a,c) in enumerate(zip(rows,rows[1:])):
    lead=rows[max(0,i-1)];tail=rows[min(len(rows)-1,i+2)]
@@ -161,4 +161,4 @@ for area in b.context.screen.areas:
   area.spaces.active.region_3d.view_perspective='CAMERA'
   area.spaces.active.overlay.show_overlays=False
   area.spaces.active.shading.color_type='MATERIAL'
-b.ops.wm.save_as_mainfile(filepath=str(out/'Empleado.blend'),compress=True)
+if __name__=='__main__':b.ops.wm.save_as_mainfile(filepath=str(out/'Empleado.blend'),compress=True)

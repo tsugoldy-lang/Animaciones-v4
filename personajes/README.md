@@ -26,3 +26,34 @@ blender -b salida/empleado/Empleado.blend -o //empleado_ -f 1
 ```
 
 Usar F12 para ver los materiales. Se genera un PNG RGBA de 1280 × 1836. La vista previa del repositorio está a media resolución.
+
+## Biblioteca de poses · empleado y Mateo
+
+![Empleado](gestos-empleado.jpg)
+
+![Mateo](gestos-mateo.jpg)
+
+Cada cuadro es una pose independiente. Las filas de las láminas se leen de izquierda a derecha. Los dos personajes comparten proporciones y herramientas de dibujo. Mateo tiene mallas propias para la cabeza, el pelo y el chaleco.
+
+| Cuadro | Empleado | Mateo |
+|---|---|---|
+| 1 | Paso | Señala |
+| 2 | Saludo | Risa |
+| 3 | Duda | Lee sentado |
+| 4 | Asombro | Saludo |
+| 5 | Enfado | Duda |
+| 6 | Lee sentado | Asombro |
+| 7 | Señala | |
+| 8 | Risa | |
+| 9 | Cansancio | |
+
+Para generar las dos bibliotecas editables y sus PNG transparentes desde la raíz del proyecto usa Blender 4.3 en procesos independientes.
+
+```bash
+blender -b --factory-startup --python-exit-code 1 -P personajes/repertorio.py -- salida/poses empleado
+blender -b --factory-startup --python-exit-code 1 -P personajes/repertorio.py -- salida/poses mateo
+blender -b salida/poses/empleado.blend -a
+blender -b salida/poses/mateo.blend -a
+```
+
+Para extraer una sola pose, reemplaza -a por -f y el número de cuadro. La lista poses en repertorio.py contiene las inclinaciones y los recorridos de los brazos en píxeles de plantilla. Se cambia la visibilidad de las piezas con claves en cada cuadro. Se diseñaron para la vista frontal y no se interpolan como un ciclo de movimiento.
