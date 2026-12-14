@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 cd "$(dirname "$0")/.."
-destino=${1:-salida/fluido}
+destino=${1:-salida/euforia}
 mkdir -p "$destino"
 for actor in empleado mateo; do
  blender -b --factory-startup --python-exit-code 1 -P personajes/repertorio.py -- "$destino/poses" "$actor"

@@ -87,37 +87,99 @@ def actor(name):
  root=next(o for o in objects if o.name.startswith('CTRL · '+name.capitalize()))
  torso=next(o for o in objects if o.name.startswith('CTRL · Camisa'))
  head=next(o for o in objects if o.name.startswith('CTRL · Cabeza'))
- groups={}
  # Los objetos aún no enlazados se recorren mediante sus referencias de padre.
  children={o:[a for a in objects if a.parent==o] for o in objects}
- def visit(o,group=None):
+ def visit(o):
   if o.parent==root and o!=torso:return
   if o.parent==torso and o!=head and (o.animation_data or o.name.startswith('CTRL')):return
-  if o.name.startswith('CTRL · Cara'):group=o.name.split()[-1].split('.')[0]
-  if group:groups.setdefault(group,[]).append(o)
+  if o.name.startswith('CTRL · Cara'):return
   o.animation_data_clear();o.hide_viewport=False;o.hide_render=False
   s.collection.objects.link(o)
-  for q in children[o]:visit(q,group)
+  for q in children[o]:visit(q)
  visit(root)
- return root,torso,head,groups
+ return root,torso,head
 timeline=[1+i/2 for i in range(300)]
+def pulse(t,a,b,c,d):
+ return ramp(t,a,b)-ramp(t,c,d)
+
+def flight(f,start,length):
+ u=max(0,min(1,(f-start)/length))
+ return 4*u*(1-u)
+
+def expression(head,side,delay):
+ # Reloj de actuación local. Todos los rasgos se mueven con la cabeza.
+ glasses=side>0
+ pigment='533936' if glasses else '695755'
+ def spot(label,h):
+  o=ball((0,0,0),(1,1,1),h,label);o.parent=head
+  return o
+ def curve(label,w,h):
+  a=wire(label,w,3,h);s.objects[label].parent=head
+  return a
+ def dot(o,f,x,z,depth,rx,rz):
+  move(o,(x,-depth,z),f)
+  key(o,'scale',(rx,min(rx,rz)*.24,rz),f)
+ eyes=[]
+ for d in (-1,1):
+  label=('Mateo' if glasses else 'Empleado')+str(d)
+  eyes.append((d,spot('Pupila',pigment),spot('Brillo','FFFFFF'),
+               curve('Párpado'+label,.018,pigment),curve('Ceja'+label,.018,pigment)))
+ smile=curve('Sonrisa'+str(side),.018,pigment)
+ mouth=spot('Boca','502739');teeth=spot('Dientes','FFFEF9');tongue=spot('Lengua','F47E74')
+ for f in range(1,152):
+  t=f-delay
+  wow=pulse(t,29,37,42,51)
+  joy=ramp(t,41,57)
+  laugh=joy*(.52+.48*sin((t-54)*.37))
+  blink=sum(pulse(t,a,a+2,a+2,a+5) for a in (18,46,68,104,137))
+  shut=max(blink,pulse(t,51,57,62,67),pulse(f,86,91,97,102),pulse(t,111,118,125,131),ramp(t,137,144))
+  gaze=-side*(.005+.029*pulse(t,18,34,99,122))
+  for d,eye,glint,lid,brow in eyes:
+   x=(.19*d-.065) if glasses else (.155*d-.075)
+   z=.46 if glasses else .48
+   depth=.694 if glasses else .671
+   opening=.001+(1-shut)*(.071+.025*wow+.008*joy)
+   dot(eye,f,x+gaze,z,depth,.054+.008*wow,opening)
+   dot(glint,f,x+gaze-.016,z+.33*opening,depth+.017,.011*(1-shut)+.0001,opening*.16)
+   w=.101-.018*shut
+   y=z+(.071+.025*wow)*(1-shut)-.032*shut
+   bend(lid,[(x-w,-depth,y),(x,-depth-.009,y+.014+.128*shut),(x+w,-depth,y)],f)
+   arc=(.637 if glasses else .595)+.023*wow+.008*joy+.017*forehead(t,d)
+   bend(brow,[(x-.086,-depth,arc-.013*d),(x,-depth,arc+.036+.023*joy),(x+.086,-depth,arc+.013*d)],f)
+  x=-.069;w=.092+.061*joy-.042*wow
+  opening=.002+.075*wow+joy*(.046+.053*laugh)
+  y=(.191 if glasses else .229)-.014*wow+.006*laugh
+  r=.037*(1-wow)*(1-joy)+.022*joy
+  bend(smile,[(x-w,-.691,y+r),(x,-.691,y-r*.85),(x+w,-.691,y+r)],f)
+  dot(mouth,f,x,y,.697,w*(.1+.90*min(1,opening/.045)),opening)
+  dot(teeth,f,x,y+opening*.47,.725,w*.78*joy+.0001,.24*opening*joy+.0001)
+  dot(tongue,f,x,y-opening*.56,.724,w*.52*joy+.0001,opening*.26*joy+.0001)
+
+def forehead(t,d):
+ return sin(t*.29+d*.7)*.65+d*pulse(t,18,25,30,37)
+
 def animate(name,side):
- root,body,head,groups=actor(name)
+ root,body,head=actor(name)
  # Escalar las piezas desde la cintura, dejando intacta la cabeza.
  for piece in body.children:
   if piece==head:
-   piece.location.z*=1.05
+   piece.location.z=piece.location.z*1.05+.073
+   piece.location.y+=.14
   else:
-   piece.location.x*=.9;piece.location.z*=1.05
+   # Redondear la unión con el cuello sin estrechar la cintura.
+   if piece.type=='MESH' and piece.name.startswith(('Chaleco','Camisa','Borde camisa')):
+    for vertex in piece.data.vertices:
+     co=vertex.co
+     weight=ramp(co.z,2.59,3.13)
+     edge=min(1,abs(co.x-.56)/.47)
+     co.z-=.115*edge**2*weight
+     co.x=.56+(co.x-.56)*(1-.26*weight**2)
+   piece.location.x*=.9;piece.location.z=piece.location.z*1.05+.073
+   piece.location.y+=.14
    piece.scale.x*=.9;piece.scale.z*=1.05
  body['ancho']=.9;body['altura']=1.05
  delay=0 if side<0 else 4
- moods=[(1,'paso' if side<0 else 'idea'),(39+delay,'asombro'),(49+delay,'idea'),(78+delay,'hola'),(95,'risa'),(122+delay,'hola'),(142,'idea')]
- for f,m in moods:
-  assert m in groups,(m,groups.keys())
-  for title,parts in groups.items():
-   for o in parts:
-    for prop in ('hide_render','hide_viewport'):key(o,prop,title!=m,f)
+ expression(head,side,delay)
  limbs={}
  for d in [-1,1]:
   limbs[d]=(wire('Pierna',.038),wire('Zapato',.046,2),ball((0,0,0),(.046,)*3,ink),wire('Brazo',.039),ball((0,0,0),(.084,)*3,ink,'Mano'),ball((0,0,0),(.29,.14,.006),'355EB7','Contacto'))
@@ -130,15 +192,25 @@ def animate(name,side):
   return V((side*(1.57-.61*u),3.6*(1-u),0))
  for f in timeline:
   t=max(0,f-1-delay);phase=t*pi/15
-  walk=1-ramp(t,44,60);jump=sin(pi*ramp(f,85,102))
+  walk=1-ramp(t,44,60)
+  # Despegue compartido, luego dos saltos a destiempo.
+  hop=flight(f,84,17)
+  cheer=flight(f-delay,111,14)
+  last=flight(f-delay,131,11)
+  air=.335*hop+.245*cheer+.15*last
+  dip=sum(pulse(f-offset,a-7,a-2,a-2,a) for a,offset in [(84,0),(111,delay),(131,delay)])
+  land=sum(pulse(f-offset,a,a+2,a+2,a+6) for a,offset in [(101,0),(125,delay),(142,delay)])
+  pumps=pulse(t,43,52,56,65)+pulse(t,99,110,122,128)+pulse(t,126,133,142,150)
+  fiesta=ramp(t,40,60)
+  bounce=sin((t-46)*.34)*fiesta
   up=ramp(f,65+delay,87)-ramp(f,102,126+delay)
-  pos=center(t);pos.x-=side*.034*sin(phase)*walk
-  pos.z=1.605+.051*sin(phase)**2*walk+.009*sin((f-delay)*.15)+.044*jump-.039*sin(pi*ramp(f,73,86))
+  pos=center(t);pos.x+=side*(-.05*sin(phase)*walk+.06*bounce+.036*last)
+  pos.z=1.596+.067*sin(phase)**2*walk+.023*bounce+air-.155*dip-.092*land
   move(root,pos,f);move(shadow,(pos.x,pos.y,.007),f)
-  lean=side*(.024*sin(phase-.22)*walk+.045*up)
+  lean=side*(.036*sin(phase-.22)*walk-.028*up+.048*bounce+.035*cheer)
   yaw=-side*.053*cos(phase)*walk
   key(body,'rotation_euler',(0,lean,yaw),f)
-  key(head,'rotation_euler',(.022*sin(phase*2-.5)*walk+.075*sin(pi*ramp(f,103+delay,121+delay)),side*(.047*sin((f-delay)*.103)+.015*jump),-side*(.035+.126*ramp(f,26,51))),f)
+  key(head,'rotation_euler',(.02*sin(phase*2)*walk+.06*dip-.062*hop+.034*bounce,side*(.067*sin(t*.17)+.11*cheer-.068*last),-side*(.028+.113*pulse(t,15,33,96,124))),f)
   for d,(leg,shoe,toe,arm,hand,contact) in limbs.items():
    # El anclaje permanece en el mundo hasta el siguiente paso del mismo pie.
    start=0 if d==side else 15
@@ -147,28 +219,45 @@ def animate(name,side):
     if t<a:break
     k=min(1,(t-a)/15);target=center(min(a+22.5,60) if a<30 else 60)
     foot=foot.lerp(target,ease(k));lift=.157*sin(pi*k)**2
-   foot.x+=d*.17;foot.z=.052+lift
-   hip=pos+V((d*.115,0,.025))
-   knee=hip.lerp(foot,.52)+V((d*.045,-.045-lift*2.1,0))
+   kick=hop*(.34 if d==side else .08)+cheer*(.25 if d!=side else .06)+last*.08
+   foot.x+=d*(.17+air*.22+kick*.38)
+   foot.y+=kick*1.65;foot.z=.052+lift+air+kick
+   hip=pos+V((d*.109+.15*lean,.06,.162))
+   knee=hip.lerp(foot,.52)+V((d*(.06+.36*dip+.2*land+.76*kick+.29*air),-.08-lift*2.35-.66*dip-.38*land-1.18*kick,0))
    bend(leg,[hip,knee,foot],f)
-   tip=foot+V((d*.1155,-.18,-.34*lift*sin(2*pi*k) if t>=start else 0))
+   tip=foot+V((d*(.1155+.08*air),-.18,-.34*lift*sin(2*pi*k) if t>=start else 0))
    bend(shoe,[foot,tip],f);move(toe,tip,f)
    move(contact,(foot.x,foot.y-.04,.015),f)
-   shoulder=pos+V((d*.243+lean*1.14+.34*yaw,-.35+d*.24*yaw,1.144))
+   shoulder=pos+V((d*.265+lean*1.025+.31*yaw,-.275+d*.28*yaw,1.07+.022*d*side*bounce))
    move(shoulders[d],shoulder,f)
-   wrist=shoulder+V((d*(.172+.048*sin(phase)**2*walk),-.18+d*side*.395*cos(phase-.18)*walk,-1.085+.084*cos(phase-.18)**2*walk))
-   if d==-side:
-    h=ramp(f,59+delay,82+delay)-ramp(f,103,130+delay)
-    wave=.095*sin((f-73)*.29)*(1-ramp(f,78,87))
-    ready=V((side*(.28+wave),-.60,2.93))
-    clap=ramp(f,83,92)-ramp(f,96,104)
-    target=ready.lerp(V((side*.072,-.56,3.06)),clap)
-    # El antebrazo pasa hacia la cámara antes de llegar al saludo.
-    arc=sin(pi*h)
-    wrist=wrist.lerp(target,h)+V((d*.18*arc,-.52*arc,-.095*arc))
+   wrist=shoulder+V((d*(.195+.077*sin(phase)**2*walk),-.115+d*side*.415*cos(phase-.18)*walk,-1.154+.118*cos(phase-.18)**2*walk))
+   # Manos arriba, con desfase entre ambos lados y recuperación del codo.
+   outer=d==side
+   cheer_up=pulse(t,40+(4 if outer else 0),54,55,68) if t<70 else 0
+   if outer:
+    strength=cheer_up*.87+pulse(t,70,85,97,106)*.82+pulse(t,103,113,117,126)+pulse(t,125,134,152,164)
+    reach=V((d*(.55+.11*cos(t*.34)),-.26,.77+.145*sin(t*.36)))
    else:
-    wrist=wrist.lerp(pos+V((d*.36,-.49,.43)),.8*up)
-   elbow=shoulder.lerp(wrist,.52)+V((d*(.16+.1*up),-.105,-.49*up if d==-side else -.045))
+    strength=cheer_up*.78+pulse(t,102,115,121,130)+pulse(t,129,137,152,164)
+    reach=V((d*(.49+.094*cos(t*.34)),-.34,.78+.135*sin(t*.36)))
+   strength=min(1,strength)
+   wrist=wrist.lerp(shoulder+reach,strength)+V((d*.14,-.54,0))*sin(pi*strength)
+   if not outer:
+    h=ramp(f,61+delay,80+delay)-ramp(f,99,111+delay)
+    ready=shoulder+V((d*(.39+.085*sin((f-70)*.37)),-.32,.48+.14*cos((f-74)*.39)))
+    clap=ramp(f,82,92)-ramp(f,96,104)
+    target=ready.lerp(V((side*.074,-.61,3.55)),clap)
+    wrist=wrist.lerp(target,h)+V((d*.10,-.42,0))*sin(pi*h)
+   # Resolver la flexión según la distancia hombro-muñeca.
+   axis=wrist-shoulder
+   radius=min(1.20,axis.length)
+   axis.normalize()
+   wrist=shoulder+axis*radius
+   pole=V((d*(.95 if outer else .19),.46,-.84))
+   pole-=axis*pole.dot(axis)
+   pole.normalize()
+   flex=sqrt(max(0,1.20**2-radius**2))
+   elbow=shoulder.lerp(wrist,.5)+pole*(.86*flex)
    bend(arm,[shoulder,elbow,wrist],f);move(hand,wrist,f)
 animate('empleado',-1);animate('mateo',1)
 # Acento dibujado en el instante de contacto.
@@ -176,13 +265,13 @@ for i in (-1,0,1):
  ray=wire('Destello',.021,2,'FFB91F')
  for f in timeline:
   a=ramp(f,90,94);bump=ramp(f,94,99)
-  origin=V((0,-.68,3.08));direction=V((.54*i,0,1-.27*abs(i)))
+  origin=V((0,-.68,3.58));direction=V((.54*i,0,1-.27*abs(i)))
   bend(ray,[origin+direction*(.11+.12*a+.25*bump),origin+direction*(.11+.37*a)],f)
 b.ops.object.camera_add()
 cam=s.camera=b.context.object;cam.data.lens=41;cam.data.sensor_fit='VERTICAL';cam.data.sensor_height=36
 for f in timeline:
- x=-.82+1.53*ramp(f,1,88)-1.38*ramp(f,88,151)
- dist=11.36-2.87*ramp(f,1,86)+.86*ramp(f,96,151)
+ x=-.48+.96*ramp(f,1,88)-.89*ramp(f,88,151)
+ dist=11.45-1.72*ramp(f,1,86)+.28*ramp(f,96,151)
  target=V((0,0,2.22+.24*ramp(f,55,90)-.24*ramp(f,97,146)))
  move(cam,(x,-dist,3.62-.82*ramp(f,8,88)),f)
  key(cam,'rotation_euler',(target-cam.location).to_track_quat('-Z','Y').to_euler(),f)

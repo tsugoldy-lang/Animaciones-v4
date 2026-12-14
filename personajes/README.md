@@ -58,14 +58,14 @@ blender -b salida/poses/mateo.blend -a
 
 Para extraer una sola pose, reemplaza -a por -f y el número de cuadro. La lista poses en repertorio.py contiene las inclinaciones y los recorridos de los brazos en píxeles de plantilla. Se cambia la visibilidad de las piezas con claves en cada cuadro. Se diseñaron para la vista frontal y no se interpolan como un ciclo de movimiento.
 
-## Encuentro en el pasillo · segunda versión
+## Encuentro en el pasillo · tercera versión
 
-Los personajes caminan hacia la cámara, se reconocen, chocan las manos y se ríen. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
+Los personajes se reconocen durante la caminata, saltan al chocar las manos y celebran con dos saltos más. El perfil de los hombros se redondea hacia el cuello y la cabeza está más centrada sobre la pelvis. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
 
 Desde la raíz, con Blender 4.3.2, Python 3 con NumPy y pip, Bash y FFmpeg con libx264 y AAC, usa una carpeta de salida nueva.
 
 ```bash
-bash personajes/saludo.sh salida/fluido
+bash personajes/saludo.sh salida/euforia
 ```
 
 El proceso genera las bibliotecas, Saludo.blend, saludo.wav y Saludo.mp4 de 1080 × 1920 a 60 fps. El montaje añade el audio sintético. El render predeterminado usa EGL en Linux con ModernGL y glcontext instalados localmente para la versión de Python de Blender. Evalúa las mallas y curvas de la escena en cada cuadro, rasteriza a 2160 × 3840 y reduce con Lanczos. Está diseñado para los materiales planos y los colores de vértice de esta escena. No interpreta nodos arbitrarios. Para renderizar con Cycles y guardar los PNG individuales, usa otra carpeta y ejecuta:
@@ -78,10 +78,10 @@ MOTOR=cycles bash personajes/saludo.sh salida/cycles
 |---|---|
 | 1–76 | Caminata con apoyo fijo y balanceo de hombros |
 | 77–128 | Reconocimiento y frenado |
-| 129–180 | Elevación de brazos en arco |
-| 181–193 | Contacto de las manos |
-| 194–300 | Separación, risa y cierre |
+| 129–180 | Preparación y despegue |
+| 181–193 | Contacto en el aire |
+| 194–300 | Risa, dos saltos desfasados y brazos en alto |
 
-Las curvas de movimiento se evalúan cada 1/60 s. Los tiempos de dirección y sonido se expresan en la escala original de 30 fps. El cuadro de salida correspondiente a un tiempo t es 2t − 1. Las caras cambian por sustitución de formas y la cámara permanece cerca de la vista frontal.
+Las curvas de movimiento se evalúan cada 1/60 s. Los tiempos de dirección y sonido se expresan en la escala original de 30 fps. El cuadro de salida correspondiente a un tiempo t es 2t − 1. La función expression de saludo.py anima la apertura ocular, la mirada, los párpados, las cejas y la sonrisa. Las gafas y el pelo siguen la cabeza. La cámara permanece cerca de la vista frontal.
 
-La verificación previa al render recorre los 300 cuadros y comprueba escala, encuadre de las manos, contacto y estabilidad de los tobillos en apoyo.
+La verificación previa al render recorre los 300 cuadros y comprueba escala, encuadre de las manos, contacto y estabilidad de los tobillos en apoyo. También verifica tres saltos por personaje, la variación de apertura de los cuatro ojos y la unión de las manos y los pies a sus extremidades.
