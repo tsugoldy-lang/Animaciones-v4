@@ -3,11 +3,28 @@ import bpy as b,sys
 from mathutils import Vector, Quaternion
 from math import radians
 from pathlib import Path
-out=Path(sys.argv[-1]).resolve()
+out=Path(sys.argv[sys.argv.index("--")+1]).resolve()
 out.mkdir(exist_ok=True,parents=True)
 s=b.context.scene
 # Cuadro, posición XYZ, mirada XYZ, alabeo (grados), focal vertical en mm.
+# El vuelo original sigue disponible sin --cine.
+cine='--cine' in sys.argv
+if cine:
+ s['cine']=True
 flight=[
+ (1,-1.98,-1.31,2.42, -1.68,3.40,3.04,-2.4,37),
+ (20,-1.55,-3.26,2.65, -.96,3.06,3.08,-1.6,34),
+ (46,-.67,-6.48,3.21, -.02,2.38,2.62,.45,32),
+ (85,1.13,-6.97,3.53, .10,1.27,2.50,1.45,32),
+ (121,2.24,-7.7,2.54, .08,.12,2.39,1.0,31),
+ (150,1.59,-6.61,2.16, .03,0,2.62,.28,30),
+ (176,.27,-5.52,3.13, .00,-.31,3.36,-.16,30),
+ (187,-.20,-5.64,3.44, .00,-.37,3.54,-.25,30),
+ (205,-1.08,-6.26,3.68, -.06,-.17,3.05,-.6,31),
+ (245,-2.18,-8.43,3.33, -.08,0,2.52,-1.12,33),
+ (280,-1.05,-8.75,2.48, -.04,0,2.38,-.44,34),
+ (300,-.37,-8.85,2.38, .00,0,2.36,0,34)
+] if cine else [
  (1, -3.05,-.64,2.33, -2.59,.84,2.48, -10,26),
  (17,-2.25,-1.28,2.94, -1.18,2.55,3.28,-6,25),
  (39,-.34,-3.65,4.63, -.14,2.65,2.67,7,23),
@@ -43,6 +60,10 @@ for f in range(1,301):
 # Compensación parcial de perspectiva para las capas gráficas de la cara.
 # Se gira el conjunto alrededor de la mejilla, no del punto en el cuello.
 heads=[o for o in s.objects if o.name.startswith('CTRL · Cabeza')]
+if cine:
+ cam.name='Cámara · Encuentro'
+ cam.data.dof.use_dof=True
+ cam.data.dof.aperture_fstop=1.4
 samples=[]
 for f in range(1,301):
  s.frame_set(f)
@@ -62,5 +83,12 @@ for head in heads:
 for f,head,pos,r in samples:
  head.location=pos;head.rotation_quaternion=r
  for prop in ('location','rotation_quaternion'):head.keyframe_insert(prop,frame=f)
+if cine:
+ for f in range(1,301):
+  s.frame_set(f)
+  midpoint=sum((o.matrix_world.translation for o in heads),Vector())/2
+  midpoint.z+=.45
+  cam.data.dof.focus_distance=(cam.location-midpoint).length
+  cam.data.dof.keyframe_insert('focus_distance',frame=f)
 s.frame_set(1)
-b.ops.wm.save_as_mainfile(filepath=str(out/'Vuelo.blend'),compress=True)
+b.ops.wm.save_as_mainfile(filepath=str(out/('Encuentro.blend' if cine else 'Vuelo.blend')),compress=True)

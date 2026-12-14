@@ -60,7 +60,7 @@ Para extraer una sola pose, reemplaza -a por -f y el número de cuadro. La lista
 
 ## Encuentro en el pasillo · tercera versión
 
-Los personajes se reconocen durante la caminata, saltan al chocar las manos y celebran con dos saltos más. Se conserva el perfil original de los hombros. Los anclajes de los brazos se sitúan a 0,049 unidades hacia dentro de cada costado, a la misma altura local. Las manos en reposo quedan a 0,113 unidades del borde lateral de la prenda. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
+Los personajes se reconocen durante la caminata, saltan al chocar las manos y celebran con dos saltos más. Se conserva el perfil original de los hombros. Los anclajes de los brazos se sitúan a 0,049 unidades hacia dentro de cada costado, a la misma altura local. Las manos en reposo quedan a 0,301 unidades del borde lateral de la prenda. El vestuario de ambos se escala desde la cintura a 90 % del ancho y 105 % del alto. Se conserva la escala de la cabeza. Estas proporciones se aplican en la escena del saludo y dejan intactas las bibliotecas de referencia.
 
 Desde la raíz, con Blender 4.3.2, Python 3 con NumPy y pip, Bash y FFmpeg con libx264 y AAC, usa una carpeta de salida nueva.
 
@@ -108,3 +108,12 @@ El archivo Vuelo.blend conserva la cámara frontal y activa una segunda cámara.
 En vuelo.py, cada fila de flight indica cuadro, posición XYZ, objetivo XYZ, inclinación lateral en grados y focal en mm. Se interpolan con curvas cúbicas de Hermite y se guardan claves de posición, cuaternión y focal por cuadro. El sensor vertical es de 36 mm. Para ajustar el recorrido edita las filas y regenera desde la escena base.
 
 La prueba comprueba continuidad de la trayectoria, altura, centros de ojos a partir del cuadro 37 y posición de ambas manos durante el contacto. La legibilidad y las oclusiones requieren revisión visual.
+
+## Estudio de movimiento y toma cinematográfica
+
+Ejecuta `bash personajes/cine.sh salida/gesto` desde la raíz en un directorio de salida nuevo. Usa las dependencias de Saludo. Se guardan dos escenas editables con sus MP4 verticales de 1080 × 1920 a 60 fps.
+
+* **Estudio** reproduce el gesto de sentarse y recoger dos objetos en *Your Brain’s Secret Idea Zone*, desde 5,80 hasta 9,13 s. La cámara ortográfica permite comparar las proporciones proyectadas. En estudio.py las tablas pose, left y right contienen puntos de control estimados a mano sobre un lienzo de 190 × 338. Los lados corresponden al espectador. El centro de cabeza pasa de (89, 67) a (97, 97) mientras las rodillas avanzan. Las manos alcanzan los objetos cerca de 7,46 s y 8,46 s. Los puntos intermedios se interpolan. La cara es la del empleado, el fondo es simplificado y el estudio es silencioso.
+* **Encuentro** aplica al saludo de ambos compañeros un tronco más estable, brazos en diagonal y una flexión del codo más localizada. El torso conserva la escala de 0,90 en X y 1,05 en Z. El movimiento de cámara de vuelo.py con --cine baja la inclinación y acerca la cámara al contacto. La iluminación y el desenfoque del fondo se componen en render_toon.py y pueden diferir de la vista de Blender.
+
+El estudio reutiliza la escena base Saludo.blend. Para revisar únicamente los puntos de control, vuelve a ejecutar el paso de estudio.py y exporta el MP4 a un destino libre. Los archivos originales del video de referencia no se incluyen en el repositorio.
