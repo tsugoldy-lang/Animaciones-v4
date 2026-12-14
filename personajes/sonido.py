@@ -1,0 +1,28 @@
+"""Foley sintético del saludo. Python + NumPy."""
+import wave,sys
+from pathlib import Path
+import numpy as np
+rate=48000
+rng=np.random.default_rng(25)
+audio=np.zeros((rate*5,2))
+def hit(frame,freq,decay,gain,noise=0,pan=0):
+ i=round((frame-1)*rate/30)
+ t=np.arange(min(int(rate*decay*7),len(audio)-i))/rate
+ tone=np.sin(2*np.pi*freq*t)+.22*np.sin(2*np.pi*2.01*freq*t)
+ n=rng.normal(size=len(t))
+ n=np.diff(n,prepend=0)*.44
+ sound=((1-noise)*tone+noise*n)*np.exp(-t/decay)*np.minimum(1,t*2000)*gain
+ audio[i:i+len(t)]+=sound[:,None]*np.array([1-pan,1+pan])
+for delay,pan in [(0,-.32),(4,.32)]:
+ for f in [16,31,46,61]:
+  hit(f+delay,95+delay*8,.043,.19,.18,pan)
+  hit(f+delay+.8,235,.017,.09,.55,pan)
+for f,hz in [(39,660),(43,880),(95,1046.5),(99,1318.5),(103,1568)]:
+ hit(f,hz,.105,.072)
+for f in [92,92.24,92.55]:
+ hit(f,510,.016,.43,.93)
+hit(92,202,.055,.23,.36)
+hit(93.8,560,.045,.08,.95)
+with wave.open(str(Path(sys.argv[1])/'saludo.wav'),'wb') as w:
+ w.setparams((2,2,rate,0,'NONE','NONE'))
+ w.writeframes((audio*.86/np.max(np.abs(audio))*32767).astype('<i2').tobytes())

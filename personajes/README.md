@@ -57,3 +57,25 @@ blender -b salida/poses/mateo.blend -a
 ```
 
 Para extraer una sola pose, reemplaza -a por -f y el número de cuadro. La lista poses en repertorio.py contiene las inclinaciones y los recorridos de los brazos en píxeles de plantilla. Se cambia la visibilidad de las piezas con claves en cada cuadro. Se diseñaron para la vista frontal y no se interpolan como un ciclo de movimiento.
+
+## Encuentro en el pasillo
+
+El empleado y Mateo caminan hacia la cámara, se reconocen, chocan las manos y se ríen. La cámara se desplaza lateralmente y se aproxima en una sola toma. El decorado y el saludo son originales. Los rasgos faciales y las credenciales se diseñaron para ángulos cercanos a la vista frontal.
+
+Desde la raíz, con Blender 4.3.2, Python 3 con NumPy, Bash y FFmpeg con libx264 y AAC, ejecuta en una carpeta de salida nueva.
+
+```bash
+bash personajes/saludo.sh salida/saludo
+```
+
+El proceso genera las bibliotecas, Saludo.blend, 150 PNG de 540 × 960, saludo.wav y Saludo.mp4 a 30 fps. El audio sintético se añade al MP4 durante el montaje. La escena Blender conserva los controles, las curvas de las extremidades y la cámara. Las expresiones cambian por sustitución de formas. El movimiento de las extremidades se calcula en coordenadas de la escena para este recorrido específico.
+
+| Cuadro | Acción |
+|---|---|
+| 1–38 | Entrada con pasos desfasados |
+| 39–64 | Cambio de mirada y expresión al reconocerse |
+| 65–90 | Elevación de brazos y acercamiento |
+| 91–97 | Contacto de las manos |
+| 98–150 | Separación, risa y cierre |
+
+La verificación previa al render recorre los 150 cuadros y comprueba que los centros de las manos se mantengan en cuadro, que haya contacto al saludar y que los tobillos en apoyo permanezcan fijos. Si se cambian los tiempos de la acción, ajustar también la prueba y sonido.py.
